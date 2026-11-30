@@ -211,7 +211,7 @@ export async function logout() {
   try {
     await signOut(auth);
 
-    window.location.href = "/src/pages/login.html";
+   window.location.href = `${import.meta.env.BASE_URL}src/pages/login.html`;
 
   } catch (error) {
     console.error("Logout error:", error);
@@ -231,7 +231,7 @@ export function requireAuth(callback) {
       callback(user);
 
     } else {
-      window.location.href = "/src/pages/login.html";
+      window.location.href = `${import.meta.env.BASE_URL}src/pages/login.html`;
     }
 
   });
