@@ -639,3 +639,34 @@ a { color: inherit; text-decoration: none; }
 }
 
 .toast.show { opacity: 1; transform: none; }
+
+/* YOUTUBE PLAYER - NEW */
+
+.youtube-player-section {
+  margin: 28px 0;
+  padding: 22px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.youtube-player-section h3 {
+  font: 700 18px 'Space Grotesk', sans-serif;
+  margin: 0 0 16px;
+  color: var(--text);
+}
+
+#youtubePlayer {
+  width: 100%;
+  max-width: 650px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+}
+
+#youtubePlayer iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

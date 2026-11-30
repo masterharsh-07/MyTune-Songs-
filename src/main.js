@@ -9,7 +9,8 @@ import {
   removeSong,
   toggleSongLike,
   listenToSongs,
-  incrementSongPlay
+  incrementSongPlay,
+  getYouTubeVideoId
 } from "./js/songs.js";
 
 import {
@@ -44,6 +45,7 @@ let toastTimer = null;
 const $ = id => document.getElementById(id);
 
 function escapeHTML(value = "") {
+
   return String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
@@ -51,29 +53,39 @@ function escapeHTML(value = "") {
     '"': "&quot;",
     "'": "&#39;"
   })[char]);
+
 }
 
 function showToast(message) {
+
   const toast = $("toast");
 
   toast.textContent = message;
+
   toast.classList.add("show");
 
   clearTimeout(toastTimer);
 
   toastTimer = setTimeout(() => {
+
     toast.classList.remove("show");
+
   }, 2800);
+
 }
 
 window.addEventListener("mytune:toast", event => {
+
   showToast(event.detail);
+
 });
 
 /* ---------------- SONG HTML ---------------- */
 
 function songCover(song) {
+
   if (song.coverUrl) {
+
     return `
       <img
         src="${escapeHTML(song.coverUrl)}"
@@ -81,12 +93,15 @@ function songCover(song) {
         onerror="this.remove()"
       >
     `;
+
   }
 
   return "♪";
+
 }
 
 function songCard(song) {
+
   return `
     <article class="song-card">
 
@@ -95,6 +110,7 @@ function songCard(song) {
       </div>
 
       <h3>${escapeHTML(song.title)}</h3>
+
       <p>${escapeHTML(song.artist)}</p>
 
       <div class="card-actions">
@@ -107,7 +123,10 @@ function songCard(song) {
           ${song.liked ? "♥" : "♡"}
         </button>
 
-        <button data-add-playlist="${song.id}" title="Add to playlist">
+        <button
+          data-add-playlist="${song.id}"
+          title="Add to playlist"
+        >
           +
         </button>
 
@@ -115,9 +134,11 @@ function songCard(song) {
 
     </article>
   `;
+
 }
 
 function songRow(song) {
+
   return `
     <div class="song-row">
 
@@ -126,12 +147,16 @@ function songRow(song) {
       </div>
 
       <div class="song-details">
+
         <strong>${escapeHTML(song.title)}</strong>
 
         <small>
           ${escapeHTML(song.artist)}
-          ${song.album ? " · " + escapeHTML(song.album) : ""}
+          ${song.album
+            ? " · " + escapeHTML(song.album)
+            : ""}
         </small>
+
       </div>
 
       <button data-play="${song.id}" title="Play">
@@ -142,7 +167,10 @@ function songRow(song) {
         ${song.liked ? "♥" : "♡"}
       </button>
 
-      <button data-add-playlist="${song.id}" title="Add to playlist">
+      <button
+        data-add-playlist="${song.id}"
+        title="Add to playlist"
+      >
         +
       </button>
 
@@ -152,6 +180,7 @@ function songRow(song) {
 
     </div>
   `;
+
 }
 
 /* ---------------- RENDER WEBSITE ---------------- */
@@ -160,16 +189,20 @@ function render() {
 
   $("recentSongs").innerHTML = songs.length
     ? songs.slice(0, 6).map(songCard).join("")
-    : `<div class="empty-state">
-         Your music collection is waiting.
-         Add your first song!
-       </div>`;
+    : `
+      <div class="empty-state">
+        Your music collection is waiting.
+        Add your first song!
+      </div>
+    `;
 
   $("librarySongs").innerHTML = songs.length
     ? songs.map(songRow).join("")
-    : `<div class="empty-state">
-         No songs added yet.
-       </div>`;
+    : `
+      <div class="empty-state">
+        No songs added yet.
+      </div>
+    `;
 
   const liked = songs.filter(song => song.liked);
 
@@ -178,12 +211,16 @@ function render() {
 
   $("likedSongs").innerHTML = liked.length
     ? liked.map(songRow).join("")
-    : `<div class="empty-state">
-         Your liked songs will appear here.
-       </div>`;
+    : `
+      <div class="empty-state">
+        Your liked songs will appear here.
+      </div>
+    `;
 
   $("homePlaylists").innerHTML = playlists.length
+
     ? playlists.map(playlist => `
+
         <article class="playlist-card">
 
           <div class="cover">♫</div>
@@ -200,29 +237,39 @@ function render() {
               ▶ Play
             </button>
 
-            <button data-delete-playlist="${playlist.id}">
+            <button
+              data-delete-playlist="${playlist.id}"
+            >
               ×
             </button>
 
           </div>
 
         </article>
+
       `).join("")
-    : `<div class="empty-state">
-         Create your first playlist.
-       </div>`;
+
+    : `
+      <div class="empty-state">
+        Create your first playlist.
+      </div>
+    `;
 
   $("songCount").textContent = songs.length;
+
   $("playlistCount").textContent = playlists.length;
 
   if (player?.getCurrent()) {
+
     const current = songs.find(
       song => song.id === player.getCurrent().id
     );
 
     $("playerLike").textContent =
       current?.liked ? "♥" : "♡";
+
   }
+
 }
 
 /* ---------------- NAVIGATION ---------------- */
@@ -230,52 +277,70 @@ function render() {
 function showView(viewName) {
 
   document.querySelectorAll(".view").forEach(view => {
+
     view.classList.toggle(
       "active",
       view.id === `view-${viewName}`
     );
+
   });
 
   document.querySelectorAll(".nav-item").forEach(button => {
+
     button.classList.toggle(
       "active",
       button.dataset.view === viewName
     );
+
   });
 
   if (viewName === "stats") {
+
     renderStatistics(user.uid, songs, playlists)
       .catch(error => {
+
         console.error(error);
+
         showToast("Unable to load statistics.");
+
       });
+
   }
 
   if (viewName === "search") {
+
     $("searchInput").focus();
+
   }
+
 }
 
 /* ---------------- PLAY SONG ---------------- */
 
 function playSong(songId) {
 
-  const song = songs.find(item => item.id === songId);
+  const song = songs.find(
+    item => item.id === songId
+  );
 
   if (!song) return;
 
   player.setQueue(songs, songId);
+
 }
 
 /* ---------------- LIKE SONG ---------------- */
 
 async function likeSong(songId) {
 
-  const song = songs.find(item => item.id === songId);
+  const song = songs.find(
+    item => item.id === songId
+  );
 
   if (!song) return;
 
   try {
+
     await toggleSongLike(
       user.uid,
       song.id,
@@ -289,9 +354,13 @@ async function likeSong(songId) {
     );
 
   } catch (error) {
+
     console.error(error);
+
     showToast("Unable to update liked song.");
+
   }
+
 }
 
 /* ---------------- ADD TO PLAYLIST ---------------- */
@@ -299,8 +368,11 @@ async function likeSong(songId) {
 async function addToPlaylist(songId) {
 
   if (!playlists.length) {
+
     showToast("Create a playlist first.");
+
     return;
+
   }
 
   const options = playlists
@@ -310,21 +382,28 @@ async function addToPlaylist(songId) {
     .join("\n");
 
   const answer = prompt(
-    "Choose a playlist by entering its number:\n\n" + options
+    "Choose a playlist by entering its number:\n\n" +
+    options
   );
 
   if (answer === null) return;
 
   const index = Number(answer) - 1;
 
-  if (!Number.isInteger(index) ||
-      index < 0 ||
-      index >= playlists.length) {
+  if (
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= playlists.length
+  ) {
+
     showToast("Invalid playlist selection.");
+
     return;
+
   }
 
   try {
+
     await addSongToPlaylist(
       user.uid,
       playlists[index].id,
@@ -334,9 +413,13 @@ async function addToPlaylist(songId) {
     showToast("Song added to playlist.");
 
   } catch (error) {
+
     console.error(error);
+
     showToast("Unable to add song.");
+
   }
+
 }
 
 /* ---------------- PAGE EVENTS ---------------- */
@@ -346,54 +429,81 @@ document.addEventListener("click", async event => {
   const nav = event.target.closest("[data-view]");
 
   if (nav) {
+
     showView(nav.dataset.view);
+
     return;
+
   }
 
   const goto = event.target.closest("[data-goto]");
 
   if (goto) {
+
     showView(goto.dataset.goto);
+
     return;
+
   }
 
   const play = event.target.closest("[data-play]");
 
   if (play) {
+
     playSong(play.dataset.play);
+
     return;
+
   }
 
   const like = event.target.closest("[data-like]");
 
   if (like) {
+
     await likeSong(like.dataset.like);
+
     return;
+
   }
 
   const addTo = event.target.closest("[data-add-playlist]");
 
   if (addTo) {
+
     await addToPlaylist(addTo.dataset.addPlaylist);
+
     return;
+
   }
 
-  const deleteButton = event.target.closest("[data-delete]");
+  const deleteButton =
+    event.target.closest("[data-delete]");
 
   if (deleteButton) {
 
-    if (!confirm("Delete this song from your library?")) return;
+    if (
+      !confirm("Delete this song from your library?")
+    ) return;
 
     try {
-      await removeSong(user.uid, deleteButton.dataset.delete);
+
+      await removeSong(
+        user.uid,
+        deleteButton.dataset.delete
+      );
+
       showToast("Song deleted.");
 
     } catch (error) {
+
       console.error(error);
+
       showToast("Unable to delete song.");
+
     }
 
     return;
+
   }
 
   const deletePlaylistButton =
@@ -404,6 +514,7 @@ document.addEventListener("click", async event => {
     if (!confirm("Delete this playlist?")) return;
 
     try {
+
       await deletePlaylist(
         user.uid,
         deletePlaylistButton.dataset.deletePlaylist
@@ -412,14 +523,19 @@ document.addEventListener("click", async event => {
       showToast("Playlist deleted.");
 
     } catch (error) {
+
       console.error(error);
+
       showToast("Unable to delete playlist.");
+
     }
 
     return;
+
   }
 
-  const playPlaylist = event.target.closest("[data-playlist]");
+  const playPlaylist =
+    event.target.closest("[data-playlist]");
 
   if (playPlaylist) {
 
@@ -434,11 +550,18 @@ document.addEventListener("click", async event => {
     );
 
     if (!playlistSongs.length) {
+
       showToast("This playlist is empty.");
+
       return;
+
     }
 
-    player.setQueue(playlistSongs, playlistSongs[0].id);
+    player.setQueue(
+      playlistSongs,
+      playlistSongs[0].id
+    );
+
   }
 
 });
@@ -446,56 +569,123 @@ document.addEventListener("click", async event => {
 /* ---------------- PLAYER LIKE BUTTON ---------------- */
 
 window.addEventListener("mytune:toggle-like", event => {
+
   likeSong(event.detail.id);
+
 });
 
 /* ---------------- LOGOUT ---------------- */
 
 $("logoutBtn").addEventListener("click", async () => {
+
   try {
+
     await logout();
+
   } catch (error) {
+
     console.error(error);
+
     showToast("Unable to logout.");
+
   }
+
 });
 
 /* ---------------- ADD SONG DIALOG ---------------- */
 
 function openSongDialog() {
+
   $("songDialog").showModal();
+
 }
 
-$("addSongBtn").addEventListener("click", openSongDialog);
-$("libraryAddBtn").addEventListener("click", openSongDialog);
+$("addSongBtn").addEventListener(
+  "click",
+  openSongDialog
+);
 
+$("libraryAddBtn").addEventListener(
+  "click",
+  openSongDialog
+);
+
+// ADD SONG FORM
 $("songForm").addEventListener("submit", async event => {
 
   event.preventDefault();
 
   const form = event.currentTarget;
-  const data = Object.fromEntries(new FormData(form));
+
+  const data = Object.fromEntries(
+    new FormData(form)
+  );
+
+  const audioUrl = data.audioUrl?.trim();
+
+  const youtubeUrl = data.youtubeUrl?.trim();
+
+  if (!audioUrl && !youtubeUrl) {
+
+    showToast(
+      "Enter an MP3 URL or YouTube URL."
+    );
+
+    return;
+
+  }
+
+  if (audioUrl && youtubeUrl) {
+
+    showToast(
+      "Enter only one type of music URL."
+    );
+
+    return;
+
+  }
+
+  if (
+    youtubeUrl &&
+    !getYouTubeVideoId(youtubeUrl)
+  ) {
+
+    showToast("Please enter a valid YouTube URL.");
+
+    return;
+
+  }
 
   try {
 
     await addSong(user.uid, data);
 
     form.reset();
+
     $("songDialog").close();
 
     showView("library");
+
     showToast("Song added successfully.");
 
   } catch (error) {
+
     console.error(error);
-    showToast("Unable to save song.");
+
+    showToast(
+      error.message || "Unable to save song."
+    );
+
   }
+
 });
 
 /* ---------------- CREATE PLAYLIST ---------------- */
 
 $("createPlaylistBtn").addEventListener("click", () => {
+
   $("playlistDialog").showModal();
+
 });
 
 $("playlistForm").addEventListener("submit", async event => {
@@ -503,21 +693,29 @@ $("playlistForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   const form = event.currentTarget;
-  const data = Object.fromEntries(new FormData(form));
+
+  const data = Object.fromEntries(
+    new FormData(form)
+  );
 
   try {
 
     await createPlaylist(user.uid, data);
 
     form.reset();
+
     $("playlistDialog").close();
 
     showToast("Playlist created successfully.");
 
   } catch (error) {
+
     console.error(error);
+
     showToast("Unable to create playlist.");
+
   }
+
 });
 
 /* ---------------- CLOSE DIALOGS ---------------- */
@@ -525,7 +723,9 @@ $("playlistForm").addEventListener("submit", async event => {
 document.querySelectorAll("[data-close]").forEach(button => {
 
   button.addEventListener("click", () => {
+
     $(button.dataset.close).close();
+
   });
 
 });
@@ -545,23 +745,33 @@ $("searchInput").addEventListener("input", event => {
         .toLowerCase();
 
     return searchable.includes(query);
+
   });
 
   $("searchResults").innerHTML = results.length
+
     ? results.map(songCard).join("")
-    : `<div class="empty-state">
-         No matching songs found.
-       </div>`;
+
+    : `
+      <div class="empty-state">
+        No matching songs found.
+      </div>
+    `;
+
 });
 
 /* ---------------- BACK AND FORWARD ---------------- */
 
 $("backBtn").addEventListener("click", () => {
+
   showView("home");
+
 });
 
 $("forwardBtn").addEventListener("click", () => {
+
   showView("library");
+
 });
 
 /* ---------------- FIREBASE AUTHENTICATION ---------------- */
@@ -576,7 +786,9 @@ requireAuth(async signedInUser => {
     "MyTune User";
 
   $("userName").textContent = name;
-  $("userEmail").textContent = user.email || "";
+
+  $("userEmail").textContent =
+    user.email || "";
 
   $("userAvatar").textContent =
     name.charAt(0).toUpperCase();
@@ -587,6 +799,7 @@ requireAuth(async signedInUser => {
   /* INITIALISE PLAYER */
 
   let currentHistoryId = null;
+
   let historyReady = Promise.resolve();
 
   player = initPlayer({
@@ -595,35 +808,58 @@ requireAuth(async signedInUser => {
 
       historyReady = (async () => {
 
-        currentHistoryId = await recordPlay(user.uid, song);
+        currentHistoryId = await recordPlay(
+          user.uid,
+          song
+        );
 
-        await incrementSongPlay(user.uid, song.id);
+        await incrementSongPlay(
+          user.uid,
+          song.id
+        );
 
       })();
 
       try {
+
         await historyReady;
+
       } catch (error) {
-        console.error("Listening history error:", error);
+
+        console.error(
+          "Listening history error:",
+          error
+        );
+
       }
+
     },
 
     onListen: async (song, seconds) => {
 
       try {
+
         await historyReady;
 
         if (currentHistoryId) {
+
           await addListeningTime(
             user.uid,
             currentHistoryId,
             seconds
           );
+
         }
 
       } catch (error) {
-        console.error("Listening time error:", error);
+
+        console.error(
+          "Listening time error:",
+          error
+        );
+
       }
+
     }
 
   });
@@ -632,28 +868,48 @@ requireAuth(async signedInUser => {
 
   stopSongsListener = listenToSongs(
     user.uid,
+
     updatedSongs => {
+
       songs = updatedSongs;
+
       render();
+
     },
+
     error => {
+
       console.error(error);
-      showToast("Unable to load your songs. Check Firestore rules.");
+
+      showToast(
+        "Unable to load your songs. Check Firestore rules."
+      );
+
     }
+
   );
 
   /* REAL-TIME PLAYLIST UPDATES */
 
   stopPlaylistsListener = listenToPlaylists(
     user.uid,
+
     updatedPlaylists => {
+
       playlists = updatedPlaylists;
+
       render();
+
     },
+
     error => {
+
       console.error(error);
+
       showToast("Unable to load playlists.");
+
     }
+
   );
 
 });
