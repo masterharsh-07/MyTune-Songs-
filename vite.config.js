@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 import { resolve } from "path";
 
 export default defineConfig({
-  base: "/MyTune/",
+  base: "/MyTune07/",
 
   build: {
     rollupOptions: {
