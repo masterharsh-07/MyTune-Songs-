@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171717">
+  <meta name="description" content="MyTune - Your Music. Your Rules.">
+
+  <link rel="stylesheet" href="/src/css/style.css">
+  <link rel="stylesheet" href="/src/css/responsive.css">
+
+  <link rel="icon" type="image/png" href="/favicon.png">
+
+  <title>MyTune - Your Music, Your Rules</title>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <a href="#" class="brand">
+      <span class="brand-mark">▶</span>
+      My<span>Tune</span>
+    </a>
+
+    <p class="nav-label">MENU</p>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="home">
+        <span>⌂</span> Home
+      </button>
+
+      <button class="nav-item" data-view="search">
+        <span>⌕</span> Search
+      </button>
+
+      <button class="nav-item" data-view="library">
+        <span>▤</span> Your Library
+      </button>
+
+      <button class="nav-item" data-view="liked">
+        <span>♥</span> Liked Songs
+      </button>
+
+      <button class="nav-item" data-view="stats">
+        <span>▥</span> Your Stats
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="user-chip">
+        <div class="avatar" id="userAvatar">M</div>
+        <div>
+          <strong id="userName">MyTune User</strong>
+          <small id="userEmail">Loading...</small>
+        </div>
+      </div>
+
+      <button class="logout" id="logoutBtn">↪ Logout</button>
+    </div>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="backBtn">‹</button>
+        <button id="forwardBtn">›</button>
+      </div>
+
+      <div class="topbar-right">
+        <span>YOUR PERSONAL MUSIC SPACE</span>
+        <div class="avatar" id="topAvatar">M</div>
+      </div>
+    </header>
+
+    <!-- HOME -->
+    <section class="view active" id="view-home">
+
+      <div class="hero">
+        <div class="hero-content">
+          <p class="eyebrow">WELCOME TO MYTUNE</p>
+
+          <h1>Your music.<br>
+            <span>Your rules.</span>
+          </h1>
+
+          <p>
+            Discover your personal music space.
+            Create playlists and enjoy your favourite songs.
+          </p>
+
+          <button class="primary-btn" id="addSongBtn">
+            + Add a song
+          </button>
+        </div>
+
+        <div class="hero-art">
+          <div class="hero-disc">▶</div>
+          <div class="equalizer">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <h2>Recently Added</h2>
+        <button class="text-btn" data-goto="library">See all →</button>
+      </div>
+
+      <div class="song-grid" id="recentSongs"></div>
+
+      <div class="section-heading">
+        <h2>Your Playlists</h2>
+        <button class="text-btn" id="createPlaylistBtn">
+          + New Playlist
+        </button>
+      </div>
+
+      <div class="playlist-grid" id="homePlaylists"></div>
+
+    </section>
+
+    <!-- SEARCH -->
+    <section class="view" id="view-search">
+      <div class="page-heading">
+        <p class="eyebrow">FIND YOUR MUSIC</p>
+        <h1>Search</h1>
+      </div>
+
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search songs, artists or albums..."
+      >
+
+      <div class="song-grid" id="searchResults"></div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="view" id="view-library">
+      <div class="section-heading">
+        <h2>Your Library</h2>
+        <button class="primary-btn" id="libraryAddBtn">+ Add Song</button>
+      </div>
+
+      <div class="song-list" id="librarySongs"></div>
+    </section>
+
+    <!-- LIKED SONGS -->
+    <section class="view" id="view-liked">
+      <div class="liked-hero">
+        <div class="liked-icon">♥</div>
+        <div>
+          <p class="eyebrow">YOUR COLLECTION</p>
+          <h1>Liked Songs</h1>
+          <p id="likedCount">0 songs</p>
+        </div>
+      </div>
+
+      <div class="song-list" id="likedSongs"></div>
+    </section>
+
+    <!-- STATISTICS -->
+    <section class="view" id="view-stats">
+      <div class="page-heading">
+        <p class="eyebrow">YOUR LISTENING HABITS</p>
+        <h1>Your Statistics</h1>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>Total Plays</span>
+          <strong id="totalPlays">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Minutes Listened</span>
+          <strong id="minutesListened">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Songs</span>
+          <strong id="songCount">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Playlists</span>
+          <strong id="playlistCount">0</strong>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Most Played Songs</h3>
+        <canvas id="playsChart"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MUSIC PLAYER -->
+  <footer class="player">
+
+    <div class="player-track">
+      <div class="player-art" id="playerCover">♪</div>
+
+      <div class="track-info">
+        <strong id="playerTitle">Choose a song</strong>
+        <span id="playerArtist">MyTune Player</span>
+      </div>
+
+      <button class="icon-btn" id="playerLike">♡</button>
+    </div>
+
+    <div class="player-center">
+
+      <div class="controls">
+        <button class="icon-btn" id="shuffleBtn">⤨</button>
+        <button class="icon-btn" id="prevBtn">◀|</button>
+        <button class="play-btn" id="playBtn">▶</button>
+        <button class="icon-btn" id="nextBtn">|▶</button>
+        <button class="icon-btn" id="repeatBtn">↻</button>
+      </div>
+
+      <div class="progress-row">
+        <span id="currentTime">0:00</span>
+        <input type="range" id="seekBar" min="0" max="100" value="0">
+        <span id="duration">0:00</span>
+      </div>
+
+    </div>
+
+    <div class="player-volume">
+      <span>♪</span>
+      <input type="range" id="volumeBar" min="0" max="1"
+        step="0.01" value="0.8">
+    </div>
+
+    <audio id="audio"></audio>
+
+  </footer>
+
+</div>
+
+<!-- ADD SONG DIALOG -->
+<dialog id="songDialog" class="modal">
+  <form id="songForm" class="modal-card">
+
+    <button type="button" class="modal-close"
+      data-close="songDialog">×</button>
+
+    <p class="eyebrow">MYTUNE LIBRARY</p>
+    <h2>Add a Song</h2>
+
+    <label>Song Name
+      <input name="title" required placeholder="Song title">
+    </label>
+
+    <label>Artist
+      <input name="artist" required placeholder="Artist name">
+    </label>
+
+    <label>Direct Audio URL
+      <input name="audioUrl" type="url" required
+        placeholder="https://example.com/song.mp3">
+    </label>
+
+    <label>Cover Image URL
+      <input name="coverUrl" type="url"
+        placeholder="Optional image URL">
+    </label>
+
+    <label>Album
+      <input name="album" placeholder="Optional album name">
+    </label>
+
+    <p class="form-hint">
+      Use a direct, accessible MP3, WAV or OGG audio link.
+      Spotify and YouTube page links are not direct audio files.
+    </p>
+
+    <div class="modal-actions">
+      <button type="button" class="secondary-btn"
+        data-close="songDialog">Cancel</button>
+      <button type="submit" class="primary-btn">Save Song</button>
+    </div>
+
+  </form>
+</dialog>
+
+<!-- CREATE PLAYLIST DIALOG -->
+<dialog id="playlistDialog" class="modal">
+  <form id="playlistForm" class="modal-card">
+
+    <button type="button" class="modal-close"
+      data-close="playlistDialog">×</button>
+
+    <p class="eyebrow">ORGANISE YOUR MUSIC</p>
+    <h2>Create Playlist</h2>
+
+    <label>Playlist Name
+      <input name="name" required placeholder="My Favourite Songs">
+    </label>
+
+    <label>Description
+      <input name="description" placeholder="Optional description">
+    </label>
+
+    <div class="modal-actions">
+      <button type="button" class="secondary-btn"
+        data-close="playlistDialog">Cancel</button>
+      <button type="submit" class="primary-btn">Create</button>
+    </div>
+
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

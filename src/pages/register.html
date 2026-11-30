@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171717">
+
+  <title>Register | MyTune</title>
+
+  <link rel="stylesheet" href="/src/css/style.css">
+  <link rel="stylesheet" href="/src/css/auth.css">
+  <link rel="stylesheet" href="/src/css/responsive.css">
+
+  <link rel="icon" type="image/png" href="/favicon.png">
+</head>
+
+<body>
+
+<div class="auth-shell">
+
+  <!-- LEFT SIDE -->
+  <div class="auth-art">
+
+    <a href="/" class="brand">
+      <span class="brand-mark">▶</span>
+      My<span>Tune</span>
+    </a>
+
+    <div class="auth-art-content">
+
+      <p class="eyebrow">CREATE YOUR MUSIC SPACE</p>
+
+      <h1>
+        Discover.<br>
+        Listen.<br>
+        Repeat.
+      </h1>
+
+      <p>
+        Create your personal music library,
+        organise playlists and track your listening habits.
+      </p>
+
+      <div class="eq">
+        <i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- RIGHT SIDE -->
+  <div class="auth-card">
+
+    <div class="auth-form-container">
+
+      <p class="eyebrow">GET STARTED</p>
+
+      <h2>Create Account</h2>
+
+      <p class="auth-subtitle">
+        Register to start your MyTune journey.
+      </p>
+
+      <form id="registerForm">
+
+        <label for="name">Full Name</label>
+
+        <input
+          type="text"
+          id="name"
+          name="name"
+          placeholder="Enter your full name"
+          required
+        >
+
+        <label for="email">Email Address</label>
+
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="Enter your email"
+          required
+        >
+
+        <label for="password">Password</label>
+
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Create a password"
+          minlength="6"
+          required
+        >
+
+        <label for="confirmPassword">Confirm Password</label>
+
+        <input
+          type="password"
+          id="confirmPassword"
+          name="confirmPassword"
+          placeholder="Confirm your password"
+          minlength="6"
+          required
+        >
+
+        <p id="registerMessage" aria-live="polite"></p>
+
+        <button type="submit" class="primary-btn">
+          Create Account
+        </button>
+
+      </form>
+
+      <div class="auth-divider">
+        <span>OR</span>
+      </div>
+
+      <button
+        type="button"
+        id="googleRegisterBtn"
+        class="google-btn"
+      >
+        Continue with Google
+      </button>
+
+      <p class="auth-switch">
+        Already have an account?
+        <a href="/src/pages/login.html" class="link">
+          Login
+        </a>
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script type="module" src="/src/js/auth.js"></script>
+
+</body>
+</html>

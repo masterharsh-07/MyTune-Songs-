@@ -1,0 +1,22 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId} {
+
+      // User's own profile
+      allow read, write:
+        if request.auth != null
+        && request.auth.uid == userId;
+
+      // Songs, playlists, liked songs and listening history
+      match /{document=**} {
+        allow read, write:
+          if request.auth != null
+          && request.auth.uid == userId;
+      }
+    }
+  }
+}
