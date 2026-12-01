@@ -14,102 +14,63 @@ import {
 
 import { db } from "./firebase.js";
 
-const songsCollection = uid =>
+/* ---------------- COLLECTION REFERENCES ---------------- */
+
+const songsCollection = (uid) =>
   collection(db, "users", uid, "songs");
 
-// Extract YouTube video ID from supported URL formats
-export function getYouTubeVideoId(value) {
-  if (!value) return null;
+const songDocument = (uid, songId) =>
+  doc(db, "users", uid, "songs", songId);
 
-  try {
-    const url = new URL(value);
-    const host = url.hostname.replace(/^www\./, "");
+/* ---------------- ADD LOCAL SONG ---------------- */
 
-    let id = null;
-
-    if (host === "youtu.be") {
-      id = url.pathname.split("/").filter(Boolean)[0];
-    } else if (
-      host === "youtube.com" ||
-      host === "m.youtube.com" ||
-      host === "music.youtube.com"
-    ) {
-      id =
-        url.searchParams.get("v") ||
-        url.pathname.match(
-          /^\/(?:embed|shorts|live)\/([^/?]+)/
-        )?.[1];
-    }
-
-    return id && /^[a-zA-Z0-9_-]{11}$/.test(id)
-      ? id
-      : null;
-
-  } catch {
-    return null;
-  }
-}
-
-// ADD SONG
 export async function addSong(uid, data) {
-
-  const audioUrl = data.audioUrl?.trim() || "";
-  const youtubeUrl = data.youtubeUrl?.trim() || "";
-
-  if (Boolean(audioUrl) === Boolean(youtubeUrl)) {
-    throw new Error(
-      "Enter either an MP3 URL or a YouTube URL, not both."
-    );
+  if (!uid) {
+    throw new Error("User is not logged in.");
   }
 
-  let youtubeVideoId = null;
-  let sourceType = "audio";
-
-  if (youtubeUrl) {
-
-    youtubeVideoId = getYouTubeVideoId(youtubeUrl);
-
-    if (!youtubeVideoId) {
-      throw new Error(
-        "Please enter a valid YouTube video URL."
-      );
-    }
-
-    sourceType = "youtube";
+  if (!data || typeof data !== "object") {
+    throw new Error("Invalid song information.");
   }
 
-  const coverUrl =
-    data.coverUrl?.trim() ||
-    (
-      youtubeVideoId
-        ? `https://img.youtube.com/vi/${youtubeVideoId}/hqdefault.jpg`
-        : ""
-    );
+  const title = data.title?.trim() || "";
+  const artist = data.artist?.trim() || "";
+  const localFileId = data.localFileId;
+
+  if (!title) {
+    throw new Error("Song title is required.");
+  }
+
+  if (!artist) {
+    throw new Error("Artist name is required.");
+  }
+
+  if (
+    typeof localFileId !== "string" ||
+    !localFileId.trim()
+  ) {
+    throw new Error("A valid local music file reference is required.");
+  }
 
   const song = {
-
-    title: data.title.trim(),
-
-    artist: data.artist.trim(),
-
-    audioUrl: audioUrl,
-
-    youtubeUrl: youtubeUrl,
-
-    youtubeVideoId: youtubeVideoId,
-
-    sourceType: sourceType,
-
-    coverUrl: coverUrl,
-
+    title,
+    artist,
     album: data.album?.trim() || "",
+    coverUrl: data.coverUrl?.trim() || "",
 
+    // Local music information
+    sourceType: "local",
+    fileName: data.fileName || "",
+    fileSize: Number(data.fileSize) || 0,
+    fileHash: data.fileHash || "",
+    duration: Number(data.duration) || 0,
+    localFileId: localFileId.trim(),
+
+    // Song statistics
     liked: false,
-
     plays: 0,
 
     createdAt: serverTimestamp()
-
   };
 
   const result = await addDoc(
@@ -123,29 +84,43 @@ export async function addSong(uid, data) {
   };
 }
 
-// DELETE SONG
+/* ---------------- DELETE SONG ---------------- */
+
 export async function removeSong(uid, songId) {
+  if (!uid || !songId) {
+    throw new Error("User ID and song ID are required.");
+  }
 
   await deleteDoc(
-    doc(db, "users", uid, "songs", songId)
+    songDocument(uid, songId)
   );
-
 }
 
-// LIKE / UNLIKE SONG
+/* ---------------- LIKE / UNLIKE SONG ---------------- */
+
 export async function toggleSongLike(uid, songId, liked) {
+  if (!uid || !songId) {
+    throw new Error("User ID and song ID are required.");
+  }
 
   await updateDoc(
-    doc(db, "users", uid, "songs", songId),
+    songDocument(uid, songId),
     {
       liked: !liked
     }
   );
-
 }
 
-// REAL-TIME SONG LISTENER
+/* ---------------- REAL-TIME SONG LISTENER ---------------- */
+
 export function listenToSongs(uid, callback, onError) {
+  if (!uid) {
+    throw new Error("User is not logged in.");
+  }
+
+  if (typeof callback !== "function") {
+    throw new Error("A valid songs callback is required.");
+  }
 
   const q = query(
     songsCollection(uid),
@@ -155,30 +130,79 @@ export function listenToSongs(uid, callback, onError) {
   return onSnapshot(
     q,
 
-    snapshot => {
-
-      const songs = snapshot.docs.map(item => ({
+    (snapshot) => {
+      const songs = snapshot.docs.map((item) => ({
         id: item.id,
         ...item.data()
       }));
 
       callback(songs);
-
     },
 
-    error => onError?.(error)
+    (error) => {
+      if (typeof onError === "function") {
+        onError(error);
+      } else {
+        console.error("Error loading songs:", error);
+      }
+    }
   );
-
 }
 
-// INCREMENT SONG PLAYS
+/* ---------------- INCREMENT SONG PLAYS ---------------- */
+
 export async function incrementSongPlay(uid, songId) {
+  if (!uid || !songId) {
+    throw new Error("User ID and song ID are required.");
+  }
 
   await updateDoc(
-    doc(db, "users", uid, "songs", songId),
+    songDocument(uid, songId),
     {
       plays: increment(1)
     }
   );
+}
 
+/* ---------------- UPDATE SONG METADATA ---------------- */
+
+export async function updateSong(uid, songId, data) {
+  if (!uid || !songId) {
+    throw new Error("User ID and song ID are required.");
+  }
+
+  if (!data || typeof data !== "object") {
+    throw new Error("Invalid song update information.");
+  }
+
+  const updates = {};
+
+  if (data.title !== undefined) {
+    updates.title = data.title.trim();
+  }
+
+  if (data.artist !== undefined) {
+    updates.artist = data.artist.trim();
+  }
+
+  if (data.album !== undefined) {
+    updates.album = data.album.trim();
+  }
+
+  if (data.coverUrl !== undefined) {
+    updates.coverUrl = data.coverUrl.trim();
+  }
+
+  if (data.duration !== undefined) {
+    updates.duration = Number(data.duration) || 0;
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return;
+  }
+
+  await updateDoc(
+    songDocument(uid, songId),
+    updates
+  );
 }
